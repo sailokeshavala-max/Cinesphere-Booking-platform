@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#382837"/><stop offset="1" stop-color="#d9784e"/></linearGradient></defs>
+  <rect width="600" height="400" fill="url(#b)"/>
+  <path d="M0 292h600v108H0z" fill="#1b1923"/>
+  <path d="M80 155h440v150H80z" fill="#292331" stroke="#ffc24b" stroke-width="3"/>
+  <path d="M110 184h380v70H110z" fill="#11131b"/>
+  <path d="M148 204h304" stroke="#ff5a36" stroke-width="6" stroke-linecap="round"/>
+  <text x="300" y="237" fill="#fff1d2" font-family="Georgia,serif" font-size="26" text-anchor="middle">SATHYAM</text>
+  <path d="M40 320h520M100 306v94m400-94v94" stroke="#796b75" stroke-width="4"/>
+</svg>

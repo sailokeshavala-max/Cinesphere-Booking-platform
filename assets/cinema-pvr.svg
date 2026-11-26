@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#242b49"/><stop offset="1" stop-color="#b3585b"/></linearGradient></defs>
+  <rect width="600" height="400" fill="url(#b)"/>
+  <circle cx="470" cy="90" r="65" fill="#ffca78" opacity=".7"/>
+  <path d="M0 276h600v124H0z" fill="#1c1c2a"/>
+  <path d="M94 141h412v169H94z" fill="#292635" stroke="#ff8b67" stroke-width="3"/>
+  <path d="M126 173h348v92H126z" fill="#10131c"/>
+  <text x="300" y="237" fill="#fff1dc" font-family="Arial,sans-serif" font-size="62" font-weight="700" font-style="italic" text-anchor="middle">PVR</text>
+  <path d="M64 331h472m-404-20v89m340-89v89" stroke="#6b5b69" stroke-width="4"/>
+</svg>
