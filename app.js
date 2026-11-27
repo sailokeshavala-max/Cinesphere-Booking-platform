@@ -76,7 +76,11 @@
       formats: ["IMAX 2D", "Dolby Atmos", "4DX"],
       phone: "+91 413 234 5678",
       image: "assets/cinema-sathyam.svg",
-      screens: dailyScreenSchedule.map((screen) => ({ ...screen })),
+      screens: dailyScreenSchedule.map((screen) => ({
+        ...screen,
+        largeScreen: screen.number === 1,
+        hasBalcony: screen.number === 1,
+      })),
     },
     {
       id: "t2",
@@ -86,7 +90,11 @@
       formats: ["Dolby Atmos", "Screen X"],
       phone: "+91 413 345 6789",
       image: "assets/cinema-inox.svg",
-      screens: dailyScreenSchedule.map((screen) => ({ ...screen })),
+      screens: dailyScreenSchedule.map((screen) => ({
+        ...screen,
+        largeScreen: screen.number === 1,
+        hasBalcony: screen.number === 1,
+      })),
     },
     {
       id: "t3",
@@ -96,7 +104,11 @@
       formats: ["IMAX 2D", "Dolby Atmos"],
       phone: "+91 413 456 7890",
       image: "assets/cinema-pvr.svg",
-      screens: dailyScreenSchedule.map((screen) => ({ ...screen })),
+      screens: dailyScreenSchedule.map((screen) => ({
+        ...screen,
+        largeScreen: screen.number === 1,
+        hasBalcony: screen.number === 1,
+      })),
     },
   ];
 
@@ -113,10 +125,11 @@
     bookingId: null,
   };
 
-  const seatPrices = { recliner: 240, prime: 200, classic: 160 };
+  const seatPrices = { recliner: 240, prime: 200, classic: 160, balcony: 280 };
   const CONVENIENCE_FEE = 35;
   const GST_RATE = 0.18;
   const SEAT_ROWS = "ABCDEFGH";
+  const BALCONY_ROWS = "IJ";
   const SEATS_PER_ROW = 12;
   const BOOKED_SEAT_LABELS = ["A4", "A5", "B8", "C2", "C10", "D6", "E3", "F11", "G5", "H9"];
   let paymentTimer = null;
@@ -152,6 +165,7 @@
   const theatermovies = document.getElementById("theatermovies");
   const theatergrid = document.getElementById("theatergrid");
   const seatworld = document.getElementById("seatworld");
+  const screenFront = document.querySelector(".screen-front");
   const seatsummary = document.getElementById("seatsummary");
   const seatshowmeta = document.getElementById("seatshowmeta");
   const seatback = document.getElementById("seatback");
@@ -272,6 +286,7 @@
           </div>
           <h3>${movie.title}</h3>
           <p>${movie.runtime} · ${movie.languages.join(", ")}</p>
+          ${screen.largeScreen || screen.hasBalcony ? `<p class="screen-features">${[screen.largeScreen ? "Large screen" : "", screen.hasBalcony ? "Balcony seating" : ""].filter(Boolean).join(" · ")}</p>` : ""}
           <h4>Today's showtimes</h4>
           <div class="screen-time-list">
             ${screen.times.map((time) => `
@@ -414,8 +429,9 @@
 
   function renderShowCards(movie) {
     const theatre = state.currentTheatre || theatres[0];
-    const availableSeats = SEAT_ROWS.length * SEATS_PER_ROW - BOOKED_SEAT_LABELS.length;
     const screen = theatre.screens.find((item) => item.movieId === movie.id);
+    const availableSeats = (SEAT_ROWS.length + (screen && screen.hasBalcony ? BALCONY_ROWS.length : 0))
+      * SEATS_PER_ROW - BOOKED_SEAT_LABELS.length;
     showvenue.textContent = `${theatre.name} · ${theatre.location}`;
     detailshows.innerHTML = screen ? screen.times.map((time) => `
       <button type="button" class="show-card" data-time="${time}" data-screen="${screen.number}">
@@ -446,10 +462,15 @@
 
   // ── render seat map ──────────────────────────────────────────
   function renderSeatMap() {
-    state.totalSeats = SEAT_ROWS.length * SEATS_PER_ROW;
+    const screen = state.currentTheatre.screens.find((item) => item.number === state.selectedShow.screen);
+    const hasBalcony = Boolean(screen && screen.hasBalcony);
+    const rows = hasBalcony ? `${SEAT_ROWS}${BALCONY_ROWS}` : SEAT_ROWS;
+    state.totalSeats = rows.length * SEATS_PER_ROW;
     state.bookedSeats = new Set(BOOKED_SEAT_LABELS);
+    screenFront.classList.toggle("large", Boolean(screen && screen.largeScreen));
+    screenFront.querySelector("span").textContent = `SCREEN ${state.selectedShow.screen}${screen && screen.largeScreen ? " · LARGE SCREEN" : ""}`;
 
-    seatworld.innerHTML = `<div class="auditorium">${[...SEAT_ROWS].map((row) => {
+    const renderRow = (row) => {
       const seats = Array.from({ length: SEATS_PER_ROW }, (_, index) => {
         const label = `${row}${index + 1}`;
         const tier = seatTier(label);
@@ -466,7 +487,12 @@
         <span class="aisle" aria-hidden="true"></span>
         <div class="seat-block">${seats.slice(6).join("")}</div>
       </div>`;
-    }).join("")}</div>`;
+    };
+    const mainRows = [...SEAT_ROWS].reverse().map(renderRow).join("");
+    const balconyRows = hasBalcony
+      ? `<div class="balcony-heading"><span>Balcony seating</span><span>Upper level</span></div>${[...BALCONY_ROWS].map(renderRow).join("")}`
+      : "";
+    seatworld.innerHTML = `<div class="auditorium">${mainRows}${balconyRows}</div>`;
 
     const dateText = state.selectedDate ? formatShowDate(state.selectedDate) : "";
     const showTime = state.selectedShow ? state.selectedShow.time : "";
@@ -495,9 +521,10 @@
   }
 
   function seatTier(label) {
-    const rowIndex = SEAT_ROWS.indexOf(label.charAt(0));
-    if (rowIndex < 2) return "recliner";
-    if (rowIndex < 6) return "prime";
+    const row = label.charAt(0);
+    if (BALCONY_ROWS.includes(row)) return "balcony";
+    if (row === "A" || row === "B") return "recliner";
+    if ("CDEF".includes(row)) return "prime";
     return "classic";
   }
 
@@ -523,6 +550,7 @@
         <div class="legend-row"><span class="legend-dot tier-recliner"></span><span>Recliner</span><b>₹240</b></div>
         <div class="legend-row"><span class="legend-dot tier-prime"></span><span>Prime</span><b>₹200</b></div>
         <div class="legend-row"><span class="legend-dot tier-classic"></span><span>Classic</span><b>₹160</b></div>
+        ${state.currentTheatre.screens.some((screen) => screen.number === state.selectedShow.screen && screen.hasBalcony) ? '<div class="legend-row"><span class="legend-dot tier-balcony"></span><span>Balcony</span><b>₹280</b></div>' : ""}
         <div class="legend-row"><span class="legend-dot sold-dot"></span><span>Unavailable</span></div>
       </div>
       <div class="seat-chosen">${selected.length ? selected.map((label) => `<span class="seat-token">${label}</span>`).join("") : "No seats selected"}</div>
