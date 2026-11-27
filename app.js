@@ -52,6 +52,20 @@
         { name: "Sai Abhayankar", role: "Music Director" },
       ],
     },
+    {
+      id: "a4",
+      title: "Avengers: Doomsday",
+      slug: "avengers-doomsday",
+      runtime: "To be announced",
+      languages: ["English"],
+      formats: ["2D"],
+      poster: "assets/doomsday.jpg", // Replace this path to use a different local poster.
+      synopsis: "Advance bookings are open for the December 18, 2026 release.",
+      cast: [],
+      releaseDate: "2026-12-18",
+      isUpcoming: true,
+      bookingOpen: true,
+    },
   ];
 
   const upcomingMovies = [
@@ -59,12 +73,14 @@
     { title: "Raaka", theme: "raaka", image: "assets/raaka.jpg" },
     { title: "Spirit", theme: "spirit", image: "assets/spirit.jpg" },
     { title: "Fauzi", theme: "fauzi", image: "assets/fauzi.jpg" },
+    { movieId: "a4", theme: "avengers-doomsday" },
   ];
 
   const dailyScreenSchedule = [
     { number: 1, movieId: "a1", times: ["10:00 AM", "1:00 PM", "4:00 PM", "7:00 PM", "10:00 PM"] },
     { number: 2, movieId: "a2", times: ["10:15 AM", "1:00 PM", "3:45 PM", "6:30 PM", "9:15 PM"] },
     { number: 3, movieId: "a3", times: ["9:45 AM", "1:00 PM", "4:15 PM", "7:30 PM", "10:45 PM"] },
+    { number: 4, movieId: "a4", times: ["10:30 AM", "1:30 PM", "4:30 PM", "7:30 PM", "10:30 PM"] },
   ];
 
   const theatres = [
@@ -191,6 +207,7 @@
   function renderMovieGrid(filter = null) {
     let html = "";
     for (const m of movies) {
+      if (m.isUpcoming) continue;
       if (filter && !m.languages.some((l) => filter.includes(l.toLowerCase()))) continue;
       const formatsHtml = m.formats.map((f) => `<span class="tag hot">${f}</span>`).join(" ");
       html += `
@@ -252,19 +269,31 @@
   }
 
   function renderUpcomingGrid() {
-    upcominggrid.innerHTML = upcomingMovies.map((movie) => `
-      <article class="movie-card upcoming-card">
-        <div class="upcoming-poster ${movie.theme}">
-          <img src="${movie.image}" alt="${movie.title} poster" loading="lazy">
-          <span>COMING SOON</span>
-          <strong>${movie.title}</strong>
-        </div>
-        <div class="movie-body">
-          <h3>${movie.title}</h3>
-          <div class="movie-sub">Release date to be announced</div>
-        </div>
-      </article>
-    `).join("");
+    upcominggrid.innerHTML = upcomingMovies.map((movie) => {
+      const bookingMovie = movie.movieId ? movies.find((item) => item.id === movie.movieId) : null;
+      const title = bookingMovie ? bookingMovie.title : movie.title;
+      const poster = bookingMovie ? bookingMovie.poster : movie.image;
+      const releaseDate = bookingMovie && bookingMovie.releaseDate
+        ? formatShowDate(new Date(`${bookingMovie.releaseDate}T12:00:00`))
+        : "Release date to be announced";
+      const bookingButton = bookingMovie && bookingMovie.bookingOpen
+        ? `<button type="button" class="upcoming-book-button" data-movie-id="${bookingMovie.id}">Book tickets</button>`
+        : "";
+      return `
+        <article class="movie-card upcoming-card">
+          <div class="upcoming-poster ${movie.theme}">
+            ${poster ? `<img src="${poster}" alt="${title} poster" loading="lazy">` : ""}
+            <span>${bookingButton ? "ADVANCE BOOKINGS OPEN" : "COMING SOON"}</span>
+            <strong>${title}</strong>
+          </div>
+          <div class="movie-body">
+            <h3>${title}</h3>
+            <div class="movie-sub">${releaseDate}</div>
+            ${bookingButton}
+          </div>
+        </article>
+      `;
+    }).join("");
   }
 
   function renderTheaterDetail(theatre) {
@@ -365,7 +394,9 @@
 
   // ── render movie detail ──────────────────────────────────────
   function renderMovieDetail(movie) {
-    detailposter.innerHTML = `<img src="${movie.poster}" alt="${movie.title} poster" loading="lazy">`;
+    detailposter.innerHTML = movie.poster
+      ? `<img src="${movie.poster}" alt="${movie.title} poster" loading="lazy">`
+      : `<div class="detail-poster-placeholder"><span>COMING SOON</span><strong>${movie.title}</strong></div>`;
     detailtitle.textContent = movie.title;
     detailmeta.innerHTML = `
       <span class="chip gold">${movie.formats.join(" & ")}</span>
@@ -381,9 +412,12 @@
 
     const today = new Date();
     today.setHours(12, 0, 0, 0);
+    const firstShowDate = movie.releaseDate
+      ? new Date(`${movie.releaseDate}T12:00:00`)
+      : today;
     const dates = Array.from({ length: 5 }, (_, index) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() + index);
+      const date = new Date(firstShowDate);
+      date.setDate(firstShowDate.getDate() + index);
       return date;
     });
     if (!state.selectedDate || !dates.some((date) => dateKey(date) === dateKey(state.selectedDate))) {
@@ -683,6 +717,11 @@
     if (!show) return;
     state.currentTheatre = state.currentTheatre || theatres[0];
       openScheduledShow(state.currentMovie.id, show.dataset.screen, show.dataset.time, state.selectedDate);
+  });
+
+  upcominggrid.addEventListener("click", (e) => {
+    const button = e.target.closest(".upcoming-book-button");
+    if (button) selectMovie(button.dataset.movieId);
   });
 
     theatermovies.addEventListener("click", (e) => {

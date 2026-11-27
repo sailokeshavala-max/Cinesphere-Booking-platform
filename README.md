@@ -39,7 +39,9 @@ The interface is designed to demonstrate the typical journey of an online movie-
 | 💳 Demo payment step | Simulates a payment confirmation flow without processing money. |
 | 🎟️ Downloadable ticket | Generates a standalone HTML ticket after demo confirmation. |
 | 🎁 Offers section | Displays sample promotional offers. |
-| ⏭️ Coming soon | Shows upcoming movie cards. |
+| ⏭️ Coming soon & advance booking | Shows upcoming release dates and opens the show/seat selection flow for movies with bookings open. |
+
+The Avengers: Doomsday poster path is set in its `poster` field in `app.js`. Replace it with a relative path to another local image if needed.
 
 ## 🧭 Booking Flow
 

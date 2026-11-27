@@ -512,6 +512,21 @@ body:not(.authenticated) > .foot { display: none; }
 }
 
 .detail-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.detail-poster-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: linear-gradient(155deg, #111827, #643748 55%, #B45E3D);
+  color: #fff;
+  text-align: center;
+}
+.detail-poster-placeholder span { font: 500 0.64rem var(--mono); letter-spacing: 0.16em; }
+.detail-poster-placeholder strong { font: italic 700 clamp(1.2rem, 2.5vw, 1.8rem) Georgia, "Times New Roman", serif; }
 
 .theater-photo { aspect-ratio: 4 / 3; }
 
@@ -1536,6 +1551,20 @@ body:not(.authenticated) > .foot { display: none; }
 
 .screen-time:hover { border-color: var(--coral); color: var(--coral); }
 
+.upcoming-book-button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--lime);
+  color: #fff;
+  font: 600 0.8rem var(--font);
+  cursor: pointer;
+  transition: filter 0.18s, transform 0.18s;
+}
+.upcoming-book-button:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
 .upcoming-poster {
   position: relative;
   aspect-ratio: 2 / 3;
@@ -1558,6 +1587,7 @@ body:not(.authenticated) > .foot { display: none; }
 .upcoming-poster.raaka { background: linear-gradient(155deg, #291E32, #8B4255 58%, #E6A77C); color: #fff; }
 .upcoming-poster.spirit { background: linear-gradient(155deg, #172B3B, #376A68 58%, #A8C6AE); color: #fff; }
 .upcoming-poster.fauzi { background: linear-gradient(155deg, #DCEBF5, #A8C6DB 58%, #54758B); color: #183247; }
+.upcoming-poster.avengers-doomsday { background: linear-gradient(155deg, #111827, #643748 55%, #B45E3D); }
 
 @media (max-width: 860px) {
   .screen-schedule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
